@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html prefix="og: https://ogp.me/ns#">
+
+<head>
+    <title>The case of the linear key:
+allkeysgenerator -- dramforever</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta property="og:url" content="https://dram.page/p/allkeysgenerator-weak">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="The case of the linear key: allkeysgenerator">
+    <script src="/static/katex.min.js" defer></script>
+    <link rel="stylesheet" href="/static/katex.min.css">
+    <link rel="stylesheet" href="/styles/default.css">
+
+    <script defer>
+        // For Pandoc-generated KaTeX elements
+        document.addEventListener("DOMContentLoaded", function () {
+            var mathElements = document.getElementsByClassName("math");
+            var macros = [];
+            for (var i = 0; i < mathElements.length; i++) {
+                var texText = mathElements[i].firstChild;
+                if (mathElements[i].tagName == "SPAN") {
+                    katex.render(texText.data, mathElements[i], {
+                        displayMode: mathElements[i].classList.contains('display'),
+                        throwOnError: false,
+                        macros: macros,
+                        fleqn: false
+                    });
+                }
+            }
+        });
+    </script>
+
+</head>
+
+<body>
+
+<div id="site-title">
+    <h1 id="site-title-main"><a href="/">
+        dramforever
+    </a></h1>
+    <div id="site-title-sub">a row of my life</div>
+</div>
+<article>
+<div id="post-title">
+    <h1 id="post-title-main">The case of the linear key:
+allkeysgenerator</h1>
+    <span id="post-title-sub">2026-12-13</span>
+</div>
+
+<p><em>(This article does not contain links to the site that is the
+topic of this article, which has since been defunct and was replaced
+with a questionable advertisement site. Standard precautions are taken
+to discourage textual references to the domain from being automatically
+recognized as links.)</em></p>
+<p><em>TL;DR</em>: If you have any keys generated on
+allkeysgenerator[.]com for encryption, JWT secrets, etc., assume that
+they are <em>already compromised</em> and <em>rotate them
+immediately</em>. Replace these keys with <em>locally and securely</em>
+generated keys.</p>
+<p>Semi-recently, a case of the <a
+href="https://bugzilla.mozilla.org/show_bug.cgi?id=2083449">private key
+4</a> has been on the minds of a lot of technical folks. Given that the
+4 situation has mostly settled, I thought I could share about something
+I investigated earlier this year that is completely unrelated, but also
+involves some bad keys…</p>
+<h2 id="the-curiously-insecure-key">The curiously insecure key</h2>
+<p>Hoshino Lina discovered on 2026-05-27, as described in a <a
+href="https://vt.social/@lina/116646751009129864">Fediverse post</a>,
+that a piece of software uses the following mystery key to XOR-obfuscate
+its configuration files:</p>
+<pre><code>p3s6v9y$B&amp;E)H@Mc</code></pre>
+<p>It’s notable that this key seems to have hilariously bad entropy.
+Uninterleaving pairs of characters gives <code>psvyBEHM</code> and
+<code>369$&amp;)@c</code>. <code>3</code>, <code>6</code>,
+<code>9</code> forms an arithmetic sequence, advancing 3 per element.
+Similarly, <code>psvyBEH</code> is also formed as taking every third
+element of a substring of the ASCII letters, lower then upper:</p>
+<pre><code>…<u>p</u>qr<u>s</u>tu<u>v</u>wx<u>y</u>zA<u>B</u>CD<u>E</u>FG<u>H</u>…</code></pre>
+<p>A web search by Lina uncovered a <a
+href="https://pastebin.com/0UTJYhBA">Pastebin.com paste titled “1,000
+128bit keys”</a> containing the exact same key, among a thousand similar
+ones. For archival purposes, the text file is also available here as <a
+href="dataset1.txt"><code>dataset1.txt</code></a> (17 KiB).</p>
+<p>A cursory analysis shows that the other keys seems to show the same
+“arithmetic sequence” relationship. However, it seems to be “imprecise”
+sometimes. For example, while the mystery key
+<code>p3s6v9y$B&amp;E)H@Mc</code> appears a few times, the similar
+<code>p3s6v9y$B&amp;E)H@Mb</code> (with <code>b</code> at the end)
+appears once as well.</p>
+<h2 id="initial-analysis">Initial analysis</h2>
+<p>Since at the time no plausible theory was proposed, I got down to
+work.</p>
+<pre><code>&gt;&gt;&gt; from pprint import pprint
+&gt;&gt;&gt; with open(&quot;dataset1.txt&quot;) as f:
+...     data = [ s.rstrip(&quot;\n&quot;) for s in f.readlines() ]
+&gt;&gt;&gt; pprint(data)
+[&#39;@McQfThWmZq4t7w!&#39;,
+ &#39;E(H+MbQeThVmYq3t&#39;,
+...
+ &#39;%D*G-KaPdSgVkXp2&#39;]</code></pre>
+<p>Let’s gather some more information about the “plus 3” pairs we found
+earlier. Namely, what characters come two after <code>a</code>,
+<code>b</code>, etc., and how often?</p>
+<pre><code>&gt;&gt;&gt; from collections import Counter, defaultdict
+&gt;&gt;&gt; skip_pairs = defaultdict(Counter)
+&gt;&gt;&gt; for line in data:
+...     for i in range(len(line) - 2):
+...         skip_pairs[line[i]][line[i + 2]] += 1</code></pre>
+<pre><code>&gt;&gt;&gt; pprint(sorted(skip_pairs.items()))
+[(&#39;!&#39;, Counter({&#39;%&#39;: 202, &#39;$&#39;: 8})),
+...
+ (&#39;2&#39;, Counter({&#39;5&#39;: 202, &#39;4&#39;: 8})),
+ (&#39;3&#39;, Counter({&#39;6&#39;: 203, &#39;5&#39;: 10})),
+ (&#39;4&#39;, Counter({&#39;7&#39;: 204, &#39;6&#39;: 8})),
+...
+ (&#39;W&#39;, Counter({&#39;Z&#39;: 203, &#39;Y&#39;: 8})),
+ (&#39;X&#39;, Counter({&#39;2&#39;: 205, &#39;Z&#39;: 8})),
+ (&#39;Y&#39;, Counter({&#39;3&#39;: 203, &#39;2&#39;: 8})),
+...
+ (&#39;v&#39;, Counter({&#39;y&#39;: 203, &#39;x&#39;: 10})),
+ (&#39;w&#39;, Counter({&#39;z&#39;: 203, &#39;y&#39;: 7})),
+ (&#39;x&#39;, Counter({&#39;A&#39;: 204, &#39;z&#39;: 9})),
+ (&#39;y&#39;, Counter({&#39;B&#39;: 202, &#39;A&#39;: 9})),
+ (&#39;z&#39;, Counter({&#39;C&#39;: 204, &#39;B&#39;: 8}))]</code></pre>
+<p>Hmm, this is a surprising discovery: Most characters have one
+character that comes two after it ~95% of the time, and another ~5% of
+the time. The “rarer” character seems to be the more common character
+“minus one”, in some sense. As you might expect, <code>5</code> comes
+before <code>6</code>. And as we guessed earlier, <code>z</code> comes
+before <code>A</code>. We seem to also learn that before <code>2</code>
+comes <code>Z</code>, not <code>1</code>.</p>
+<p>It also looks like the order comes in a single cycle. Let’s extract
+this order, (ab)using <code>graphlib.TopologicalSorter</code>:</p>
+<pre><code>&gt;&gt;&gt; graph = {}
+&gt;&gt;&gt; for ctr in skip_pairs.values():
+...     [(common, _), (rare, _)] = ctr.most_common()
+...     graph[common] = {rare}
+&gt;&gt;&gt; del graph[&quot;a&quot;]  # Break cycle at arbitrary point</code></pre>
+<pre><code>&gt;&gt;&gt; import graphlib
+&gt;&gt;&gt; sorter = graphlib.TopologicalSorter(graph)
+&gt;&gt;&gt; charset = list(sorter.static_order())
+&gt;&gt;&gt; print(len(charset))
+66
+&gt;&gt;&gt; print(&quot;&quot;.join(charset))
+abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789!/$%?&amp;*()-+@</code></pre>
+<p>The guess that it’s a single cycle was correct. Otherwise, the
+topological would have failed with an error.</p>
+<p>Therefore, the character set is these characters in a single,
+66-element cycle:</p>
+<ul>
+<li>The lowercase ASCII letters, except <code>i</code>, <code>l</code>,
+<code>o</code></li>
+<li>The upper ASCII letters, except <code>I</code>, <code>L</code>,
+<code>O</code></li>
+<li>The ASCII digits, except <code>0</code> and <code>1</code></li>
+<li>The symbols <code>!/$%?&amp;*()-+@</code></li>
+</ul>
+<p>Let’s check for sure that’s all:</p>
+<pre><code>&gt;&gt;&gt; set(charset) == set(&quot;&quot;.join(data))
+True</code></pre>
+<p>Yup, that is all. This character set also makes a little bit of
+sense, since the omitted letters and numbers are potentially
+confusable.</p>
+<h2 id="cryptography-or-crystallography">Cryptography or
+crystallography?</h2>
+<p>While we’re at it, maybe there’s something interesting about the
+adjacent pairs i.e. 2-grams as well?</p>
+<pre><code>&gt;&gt;&gt; pairs = defaultdict(Counter)
+&gt;&gt;&gt; for line in data:
+...     for i in range(len(line) - 1):
+...         pairs[line[i]][line[i + 1]] += 1
+&gt;&gt;&gt; pprint(sorted(pairs.items()))
+[(&#39;!&#39;, Counter({&#39;z&#39;: 116, &#39;A&#39;: 110})),
+ (&#39;$&#39;, Counter({&#39;B&#39;: 118, &#39;C&#39;: 110})),
+ (&#39;%&#39;, Counter({&#39;C&#39;: 118, &#39;D&#39;: 110})),
+ (&#39;&amp;&#39;, Counter({&#39;E&#39;: 119, &#39;F&#39;: 107})),
+...
+ (&#39;z&#39;, Counter({&#39;$&#39;: 119, &#39;%&#39;: 109}))]</code></pre>
+<p>Ah, a similar pattern, but with a roughly 50/50 split between two
+possibilities. Also, it’s not “plus 3” anymore. But maybe it is still
+plus some other number? Since we know the exact ordering, let’s
+translate these into indices:</p>
+<pre><code>&gt;&gt;&gt; for key, ctr in sorted(pairs.items()):
+...     i_key = charset.index(key)
+...     successors = [charset.index(succ) for succ in ctr.keys()]
+...     deltas = [(succ - i_key) % len(charset) for succ in successors]
+...     print((key, i_key, successors, deltas))
+(&#39;!&#39;, 54, [23, 22], [35, 34])
+(&#39;$&#39;, 56, [25, 24], [35, 34])
+(&#39;%&#39;, 57, [26, 25], [35, 34])
+(&#39;&amp;&#39;, 59, [28, 27], [35, 34])
+...
+(&#39;w&#39;, 19, [54, 53], [35, 34])
+(&#39;x&#39;, 20, [54, 55], [34, 35])
+(&#39;y&#39;, 21, [56, 55], [35, 34])
+(&#39;z&#39;, 22, [57, 56], [35, 34])</code></pre>
+<p>(The <code>... % len(charset)</code> part is to handle the fact that
+the character set is a cycle.)</p>
+<p>Looks like it’s either plus 34 or plus 35. Does this make sense? The
+average delta is <code>34.5</code>.
+<code>(34.5 * 2) mod 66 = 69 mod 66 = 3</code>, so yes, it makes sense
+that two after a char comes it plus 3. But since it’s pretty much always
+<code>3</code>, it suggests that the distribution of <code>34</code> and
+<code>35</code> are not uniform.</p>
+<p>Let’s perhaps check the delta each pair from the original strings.
+Maybe there’s some pattern. For easier visual analysis, I’m going to
+draw each 35 as <code>@</code>, and each 34 as <code>.</code>.</p>
+<pre><code>&gt;&gt;&gt; ix = { c: i for i, c in enumerate(charset) }
+&gt;&gt;&gt; draw = { 34: &quot;.&quot;, 35: &quot;@&quot; }
+&gt;&gt;&gt; for line in data:
+...     print(&quot; &quot;.join(
+...         draw[(ix[line[i + 1]] - ix[line[i]]) % len(charset)]
+...         for i in range(len(line) - 1)
+...     ))
+. @ . @ . . @ . @ . @ . @ . @
+. @ . @ . @ . @ . . @ . @ . @
+. @ . @ . @ . @ . @ . . @ . @
+. @ . @ . @ . @ . @ . @ . @ .
+. @ . @ . @ . @ . @ . @ . @ .
+. @ . @ . @ . @ . @ . @ . @ .
+. @ . @ . @ . @ . @ . @ . @ .
+@ . @ . . @ . @ . @ . @ . @ .
+@ . @ . @ . @ . . @ . @ . @ .
+@ . @ . @ . @ . @ . @ . . @ .
+@ . @ . @ . @ . @ . @ . @ . .
+@ . @ . @ . @ . @ . @ . @ . @
+@ . @ . @ . @ . @ . @ . @ . @
+. . @ . @ . @ . @ . @ . @ . @
+. @ . @ . . @ . @ . @ . @ . @
+. @ . @ . @ . . @ . @ . @ . @
+. @ . @ . @ . @ . @ . . @ . @
+. @ . @ . @ . @ . @ . @ . @ .
+...</code></pre>
+<p>Whoa… there is definitely a pattern:</p>
+<ul>
+<li>The deltas <em>mostly</em> alternate between 34, 35.</li>
+<li>However, sometimes the pattern “slips”, and the delta is 34 twice in
+a row.</li>
+<li>Viewing all the deltas as a matrix, the “slips” are also somewhat
+visible as “fault lines” going diagnonally down.</li>
+</ul>
+<p>It’s probably not a great sign that your “128bit” keys are not only
+<em>cryptographically</em> non-random, but also
+<em>crystallographically</em> non-random.</p>
+<h2 id="locating-the-source">Locating the source</h2>
+<p>Having made no further progress than this, I decided to gather more
+information. Lina’s post states that there were a few other occurrences
+found on the web. If one of these keys were used by one software
+developer, perhaps there were more users?</p>
+<p>Search a few keys from <code>dataset1.txt</code> <a
+href="https://github.com/search?q=%22jWnZr4u7x%21A%25D*F-%22&amp;type=code">on
+GitHub</a> reveals the horror beneath the situation.</p>
+<p>There are <em>so, so many more</em> users.</p>
+<p>These keys appear <em>everywhere</em>. They seem to often appear as
+JWT secrets, but other usages occur as well. I can only hope that none
+of these on GitHub are security critical, since if I can see the keys,
+they’re exposed by definition.</p>
+<p>One occurrence specifically caught my attention (edited):</p>
+<pre><code>public static final String SECRET = &quot;...&quot;; // allkeysgenerator[.]com</code></pre>
+<p>What is the deal about this “allkeysgenerator”? Is this a key
+generation website? Searching the keys again <a
+href="https://github.com/search?q=%22PdSgVkYp3s6v9y%24B%22+allkeysgenerator&amp;type=code">with
+another keyword “allkeysgenerator”</a> gives the answer:</p>
+<p>The key was generated on
+<code>hxxps://www[.]allkeysgenerator[.]com/Random/Security-Encryption-Key-Generator.aspx</code>.
+The original site is no longer available. However, on the Internet
+Archive, a snapshot of the page was still there. A snapshot of generated
+keys fitting the pattern was there. The site snapshot was not functional
+though.</p>
+<p>Reading the HTML source shows that the “keys” were generated
+server-side. Since the server is no longer there, that explains why the
+snapshot is non-functional. Therefore, not only was the keys extremely
+weak, <em>they were generated server-side</em>.</p>
+<p>(To be clear, you should <em>never</em> let some unknown remote
+server generate your secret keys. “Not your keys, not your secret.”
+Anyone that has followed the advice to generate these keys on
+allkeysgenerator have been subject to two risks:</p>
+<ul>
+<li>The key itself is weak, because it is predictable.</li>
+<li>Even if the keys weren’t weak, the server might have tracked the
+generated keys, and now someone else knows the keys.</li>
+</ul>
+<p>Even without knowing the key weakness, it is irresponsible to
+recommend a site generating secret keys for users server-side.)</p>
+<h2 id="a-guess-for-the-algorithm">A guess for the algorithm</h2>
+<p>Having shared the above and a bit extra with Lina, she found another
+text with longer keys. Moreover, she made the connection of this pattern
+to floating point rounding, and had a candidate for the underlying
+algorithm. Namely, the index of the <code>m</code>-th character of the
+<code>n</code>-th key is <code>floor(a * n + b * m + x) mod 66</code>,
+where <code>a</code> and <code>b</code> are constants, and
+<code>x</code> is re-rolled for every batch.</p>
+<p>The linear function explains the regular patterns found in the data.
+The value of <code>b</code> being slightly less than <code>34.5</code>
+would explain the occasional slips, and the parameter <code>a</code>
+would explain the “fault lines”.</p>
+<p>A pair of values fitting many samples is
+<code>(a, b) = (28.0707365, 34.48007)</code>. For
+<code>dataset1.txt</code>, a fitting <code>x</code> is
+<code>65.0914</code>. We can verify that this set of parameters
+reproduces <code>dataset1.txt</code> entirely:</p>
+<pre><code>&gt;&gt;&gt; a, b = 28.0707365, 34.48007
+&gt;&gt;&gt; x = 65.0914
+&gt;&gt;&gt; gen_char = lambda n, m: charset[int(a * n + b * m + x) % 66]
+&gt;&gt;&gt; gen_line = lambda i: &quot;&quot;.join(
+...     gen_char(i, j) for j in range(len(data[0]))
+... )
+&gt;&gt;&gt; generated = [gen_line(i) for i in range(len(data))]
+&gt;&gt;&gt; generated == data
+True</code></pre>
+<p>Several other samples cannot be reproduced with a single
+<code>x</code>. It is hypothesized that these were not generated as a
+single batch. Since the server was no longer online by the time this was
+discovered, there was no way to gather more data to check.</p>
+<h2 id="how-insecure-are-these-keys">How insecure are these keys?</h2>
+<p>The site gives the maximum number of bits as 4096. Evidently, it
+simply generates keys of 512 (which is <code>4096 / 8</code>) characters
+each. How much entropy does it actually provide?</p>
+<p>Assuming that the algorithm is correct and that <code>x</code> is
+uniformly random in <code>[0, 66]</code>, sampling gives…</p>
+<p>A whopping <code>15.2</code> bits of entropy per key.</p>
+<p>This is <em>terrible</em>. If each character from the 66 is generated
+uniformly, it takes merely <em>3</em> characters to beat that in terms
+of security. Literally keysmashing probably provides better security –
+but please don’t. The batch key generation is even worse, given that the
+keys are highly correlated.</p>
+<h2 id="more-about-the-site">More about the site</h2>
+<p>According to the archived version on the Internet Archive,
+allkeysgenerator[.]com also generates other kinds of keys. The security
+of the other key types is unknown. However, it would probably be wise to
+assume that those are similarly insecure.</p>
+<p>The domain allkeysgenerator[.]com expired on 2026-06-18 and was
+drop-catched by an unknown party. As of writing, it appears to serve
+Russian-language advertisement unrelated to keys. My guess is that it
+was simply drop-catched to serve advertisement in hope of generating ad
+revenue.</p>
+<h2 id="summary">Summary</h2>
+<ul>
+<li>Don’t trust keys generated on someone else’s machine.</li>
+<li>allkeysgenerator[.]com generated very weak “encryption” keys.</li>
+<li>If you’ve ever used allkeysgenerator[.]com keys in prod, <em>rotate
+keys now</em>.</li>
+</ul>
+<h2 id="links">Links</h2>
+<ul>
+<li>Discussion on vt.social: <a
+href="https://vt.social/@lina/116646751009129864"
+class="uri">https://vt.social/@lina/116646751009129864</a></li>
+<li>Lina’s summary on vt.social: <a
+href="https://vt.social/@lina/116651271226987494"
+class="uri">https://vt.social/@lina/116651271226987494</a></li>
+<li>dram’s model: <a
+href="https://codeberg.org/dramforever/pastebin/src/branch/main/predictsketchykey.py"
+class="uri">https://codeberg.org/dramforever/pastebin/src/branch/main/predictsketchykey.py</a></li>
+<li>Lina’s model: <a
+href="https://gist.github.com/hoshinolina/7630ca303bcd649b8222e9abd8920caf"
+class="uri">https://gist.github.com/hoshinolina/7630ca303bcd649b8222e9abd8920caf</a></li>
+</ul>
+
+</article>
+
+</body>
+
+</html>

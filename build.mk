@@ -14,6 +14,7 @@ series := \
   assembly-tidbits \
 
 hidden-articles := \
+  allkeysgenerator-weak \
   makefile-migration \
 
 build-articles := \
