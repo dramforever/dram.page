@@ -146,7 +146,7 @@ this order, (ab)using <code>graphlib.TopologicalSorter</code>:</p>
 &gt;&gt;&gt; print(&quot;&quot;.join(charset))
 abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789!/$%?&amp;*()-+@</code></pre>
 <p>The guess that it’s a single cycle was correct. Otherwise, the
-topological would have failed with an error.</p>
+topological sort would have failed with an error.</p>
 <p>Therefore, the character set is these characters in a single,
 66-element cycle:</p>
 <ul>
@@ -276,7 +276,7 @@ weak, <em>they were generated server-side</em>.</p>
 <p>(To be clear, you should <em>never</em> let some unknown remote
 server generate your secret keys. “Not your keys, not your secret.”
 Anyone that has followed the advice to generate these keys on
-allkeysgenerator have been subject to two risks:</p>
+allkeysgenerator has been subject to two risks:</p>
 <ul>
 <li>The key itself is weak, because it is predictable.</li>
 <li>Even if the keys weren’t weak, the server might have tracked the

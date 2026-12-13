@@ -114,7 +114,7 @@ abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789!/$%?&*()-+@
 ```
 
 The guess that it's a single cycle was correct.
-Otherwise, the topological would have failed with an error.
+Otherwise, the topological sort would have failed with an error.
 
 Therefore, the character set is these characters in a single, 66-element cycle:
 
@@ -262,7 +262,7 @@ Therefore, not only was the keys extremely weak, *they were generated server-sid
 
 (To be clear, you should *never* let some unknown remote server generate your secret keys.
 "Not your keys, not your secret."
-Anyone that has followed the advice to generate these keys on allkeysgenerator have been subject to two risks:
+Anyone that has followed the advice to generate these keys on allkeysgenerator has been subject to two risks:
 
 - The key itself is weak, because it is predictable.
 - Even if the keys weren't weak, the server might have tracked the generated keys, and now someone else knows the keys.
