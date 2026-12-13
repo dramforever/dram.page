@@ -373,3 +373,5 @@ Thanks to Hoshino Lina ([Mastodon][lina-masto], [Website][lina-web]) for bringin
 Thanks to these folks for review and suggestions on earlier versions of this article:
 
 - theemathas ([GitHub](https://github.com/theemathas))
+- Icenowy ([GitHub](https://github.com/Icenowy))
+- Yao Zi ([GitHub](https://github.com/ziyao233))
