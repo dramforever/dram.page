@@ -365,6 +365,11 @@ There are also other questions that would have been more easily answered had the
 
 ## Thanks
 
+Thanks to Hoshino Lina ([Mastodon][lina-masto], [Website][lina-web]) for bringing this to, well, everyone's attention, and for like half of the research.
+
+[lina-masto]: http://vt.social/@lina
+[lina-web]: https://hoshinolina.net/
+
 Thanks to these folks for review and suggestions on earlier versions of this article:
 
-- theemathas <https://github.com/theemathas>
+- theemathas ([GitHub](https://github.com/theemathas))
