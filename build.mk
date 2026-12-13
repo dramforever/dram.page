@@ -14,10 +14,10 @@ series := \
   assembly-tidbits \
 
 hidden-articles := \
-  allkeysgenerator-weak \
   makefile-migration \
 
 build-articles := \
+  allkeysgenerator-weak \
   off-by-one \
   destruction-of-society \
   ascon-hp16c \
