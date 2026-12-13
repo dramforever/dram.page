@@ -362,3 +362,9 @@ There are also other questions that would have been more easily answered had the
 - Lina's summary on vt.social: <https://vt.social/@lina/116651271226987494>
 - dram's model: <https://codeberg.org/dramforever/pastebin/src/branch/main/predictsketchykey.py>
 - Lina's model: <https://gist.github.com/hoshinolina/7630ca303bcd649b8222e9abd8920caf>
+
+## Thanks
+
+Thanks to these folks for review and suggestions on earlier versions of this article:
+
+- theemathas <https://github.com/theemathas>
