@@ -354,7 +354,7 @@ There are also other questions that would have been more easily answered had the
 
 - Don't trust keys generated on someone else's machine.
 - allkeysgenerator\[.\]com generated very weak "encryption" keys.
-- If you've ever used allkeysgenerator\[.\]com keys in prod, *rotate keys now*.
+- If you use allkeysgenerator\[.\]com keys in prod, *rotate keys now*.
 
 ## Links
 
