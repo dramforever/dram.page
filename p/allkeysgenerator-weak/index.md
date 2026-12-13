@@ -313,6 +313,23 @@ If each character from the 66 is generated uniformly, it takes merely *3* charac
 Literally keysmashing probably provides better security – but please don't.
 The batch key generation is even worse, given that the keys are highly correlated.
 
+## How bad is the situation?
+
+From GitHub and web search, it appears that the most popular use for these keys are as [JWT] secrets.
+This is very concerning, since these are used for authentication on the web.
+Being able to obtain the server-side JWT secret could allow an adversary to, for example, gain admin access by forging a JWT token.
+On YouTube, I have found at least two video tutorials on JWTs that recommend this site to generate the JWT secret.
+If a developer of a production website learned from one of these videos and used one of these keys as the JWT secret, that's, *pretty bad*.
+
+[JWT]: https://en.wikipedia.org/wiki/JSON_Web_Token
+
+Another popular use seems to be symmetric encryption keys.
+If an encrypted file uses one of these keys, it could be cracked in milliseconds or less.
+
+Since a cryptographic key of `15.2` bits of entropy does not provide any meaningful amount of security, any user relying on these keys for security should assume that they are *already compromised*.
+The keys should be replaced with locally and securely generated keys.
+Depending on the situation, investigation into whether unauthorized access has occurred may be prudent.
+
 ## More about the site
 
 According to the archived version on the Internet Archive, allkeysgenerator\[.\]com also generates other kinds of keys.
@@ -322,6 +339,16 @@ However, it would probably be wise to assume that those are similarly insecure.
 The domain allkeysgenerator\[.\]com expired on 2026-06-18 and was drop-catched by an unknown party.
 As of writing, it appears to serve Russian-language advertisement unrelated to keys.
 My guess is that it was simply drop-catched to serve advertisement in hope of generating ad revenue.
+
+## Remaining questions
+
+Since the site is down, there are some questions about allkeysgenerator\[.\]com that might never be answered.
+There are also other questions that would have been more easily answered had the site still be live.
+
+- What is the exact algorithm used?
+- If Lina's theory was correct, what are the exact values of `a` and `b`, and what is the data type used?
+- Are the other key generation options on the site also similarly insecure?
+- How can we detect bad keys generated using this site?
 
 ## Summary
 
