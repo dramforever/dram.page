@@ -1,7 +1,7 @@
 do_template templates/site-header --variable title:
 
 cat <<END
-<section>
+<section role="main">
   <header class="widget-header">Recent posts</header>
   <ul class="widget-list">
 END
