@@ -5,6 +5,9 @@ $ site-header() $
     <h1 id="post-title-main">$title$</h1>
     <span id="post-title-sub">$date$</span>
 </div>
+$if(short)$
+<p><i>$short$</i></p>
+$endif$
 
 $body$
 
