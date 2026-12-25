@@ -1,5 +1,7 @@
 ---
 title: "The case of the linear key: allkeysgenerator"
+short: >-
+  How I discovered the extremely insecure algorithm behind an undeservingly popular "secret key" generation website.
 date: 2026-12-13
 ---
 

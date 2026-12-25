@@ -1,5 +1,7 @@
 ---
 title: "Legendary off-by-ones, bugs or not"
+short: >-
+  A few of those pesky off-by-ones that have had influence of far more than one.
 date: 2026-09-13
 ---
 

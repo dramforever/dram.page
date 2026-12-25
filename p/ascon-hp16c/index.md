@@ -1,5 +1,8 @@
 ---
 title: "Cryptography 30 years apart: Ascon on an HP-16C"
+short: >-
+  Lightweight cryptography?
+  How lightweight can we get?
 date: 2026-01-15
 ---
 
