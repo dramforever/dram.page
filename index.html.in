@@ -23,6 +23,11 @@ cat <<END
   <header class="widget-header">Projects</header>
   <ul class="widget-list">
     <li>
+      <a class="widget-item" href="https://easyriscv.dram.page">
+        <span class="widget-item-main">Easy RISC-V: Interactive RISC-V assembly tutorial</span>
+      </a>
+    </li>
+    <li>
       <a class="widget-item" href="https://github.com/dramforever/nix-dram">
         <span class="widget-item-main">nix-dram: Nix flakes with a modified frontend</span>
       </a>
@@ -30,11 +35,6 @@ cat <<END
     <li>
       <a class="widget-item" href="https://github.com/dramforever/vscode-ghc-simple">
         <span class="widget-item-main">vscode-ghc-simple: Simple Haskell support for VSCode, using only GHCi</span>
-      </a>
-    </li>
-    <li>
-      <a class="widget-item" href="https://github.com/dramforever/opensbi-h">
-        <span class="widget-item-main">opensbi-h: Fork of OpenSBI with software-emulated hypervisor extension support</span>
       </a>
     </li>
   </ul>
